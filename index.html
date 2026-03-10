@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thí nghiệm Tính chất Glucose & Fructose</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap');
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #000000; 
+            color: #ffffff;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        .frame-3d {
+            border: 2px solid #444;
+            box-shadow: inset 4px 4px 10px rgba(255,255,255,0.05), 6px 6px 15px rgba(0,0,0,0.5);
+            border-radius: 15px;
+            background: rgba(30, 30, 30, 0.6);
+        }
+
+        .btn-3d {
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 0 #333, 0 8px 15px rgba(0,0,0,0.4);
+            cursor: pointer;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        }
+
+        .btn-3d:active {
+            transform: translateY(4px);
+            box-shadow: 0 0px 0 #333, 0 4px 8px rgba(0,0,0,0.4);
+        }
+
+        .gradient-text {
+            background: linear-gradient(45deg, #60a5fa, #34d399, #818cf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: bold;
+        }
+
+        .tube-unit {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100px;
+            height: 100%;
+            justify-content: flex-start;
+            padding-top: 20px;
+        }
+
+        .tube-container {
+            position: relative;
+            height: 200px;
+            width: 50px;
+            margin-bottom: 50px;
+        }
+
+        .tube {
+            width: 45px;
+            height: 180px;
+            border: 2px solid rgba(255,255,255,0.7);
+            border-bottom-left-radius: 25px;
+            border-bottom-right-radius: 25px;
+            background: rgba(255, 255, 255, 0.05);
+            position: relative;
+            overflow: hidden;
+            z-index: 10;
+        }
+
+        .liquid {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 0%;
+            transition: all 1.5s ease;
+            background: transparent;
+            z-index: 1;
+        }
+
+        .precipitate {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 0%;
+            transition: all 1.5s ease;
+            filter: blur(1px) contrast(1.2);
+            z-index: 5;
+            border-radius: 0 0 20px 20px;
+        }
+
+        .flame-container {
+            position: absolute;
+            bottom: -45px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 20px;
+            height: 40px;
+            z-index: 20;
+        }
+
+        .flame {
+            width: 20px;
+            height: 40px;
+            background: radial-gradient(circle at 50% 100%, #ffff00, #ff4500, transparent);
+            border-radius: 50% 50% 20% 20%;
+            animation: flicker 0.1s infinite alternate;
+            display: none;
+            filter: blur(1px);
+            box-shadow: 0 0 20px #ff4500;
+        }
+
+        @keyframes flicker {
+            0% { transform: scale(1) rotate(-1deg); opacity: 0.8; }
+            100% { transform: scale(1.1) rotate(1deg); opacity: 1; }
+        }
+
+        .lamp-box {
+            position: relative;
+            width: 60px;
+            height: 50px;
+            margin-top: 10px;
+        }
+
+        .lamp {
+            width: 60px;
+            height: 45px;
+            background: rgba(80, 80, 80, 0.8);
+            border-radius: 25px 25px 10px 10px;
+            border: 1px solid #666;
+            box-shadow: inset -2px -2px 8px rgba(0,0,0,0.6), 0 5px 15px rgba(0,0,0,0.8);
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            padding-bottom: 5px;
+        }
+
+        .lamp-wick {
+            width: 8px;
+            height: 12px;
+            background: #aaa;
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-radius: 2px;
+        }
+
+        .chemical-label {
+            font-size: 10px;
+            white-space: nowrap;
+            color: #2dd4bf; 
+            font-weight: bold;
+            background: rgba(0,0,0,0.6);
+            padding: 1px 4px;
+            border-radius: 4px;
+            margin-bottom: 2px;
+        }
+
+        .history-pane {
+            position: absolute;
+            left: 55px;
+            top: 0;
+            display: flex;
+            flex-direction: column;
+            width: 80px;
+        }
+
+        .mirror-effect {
+            background: linear-gradient(135deg, #777 0%, #fff 40%, #ddd 60%, #fff 100%) !important;
+            box-shadow: 0 0 30px rgba(255,255,255,0.7) !important;
+            border: 2px solid #fff !important;
+        }
+
+        .equation-area {
+            background: #0a0a0a;
+            border: 2px solid #3b82f6;
+            min-height: 80px;
+            font-family: 'Times New Roman', serif;
+            font-size: 1.4rem; /* Hơi giảm size để vừa phương trình dài */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+            border-radius: 10px;
+            color: #fff;
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.4);
+            white-space: nowrap;
+            overflow-x: auto;
+        }
+
+        .description-box {
+            background: #111;
+            color: #eee;
+            border: 1px solid #333;
+        }
+    </style>
+</head>
+<body class="h-screen p-4 flex flex-col">
+
+    <!-- Header Area -->
+    <div class="flex justify-between items-center mb-4 space-x-4">
+        <div class="flex space-x-2">
+            <button onclick="toggleMusic()" class="btn-3d bg-blue-800 text-white px-4 py-2 rounded-lg flex items-center space-x-2">
+                <span>🎵</span>
+                <span>Bật/Tắt</span>
+            </button>
+            <button onclick="openMusicFolder()" class="btn-3d bg-cyan-800 text-white px-4 py-2 rounded-lg flex items-center space-x-2">
+                <span>📂</span>
+                <span>Mở nhạc</span>
+            </button>
+        </div>
+
+        <div class="flex-grow text-center">
+            <div class="inline-block px-8 py-2 frame-3d bg-black/60 mb-1 border-blue-900/30">
+                <h2 class="gradient-text text-xl">THÍ NGHIỆM MÔ PHỎNG - DESIGN BY TRANG NGUYỄN</h2>
+            </div>
+            <div class="inline-block px-10 py-1 frame-3d bg-black/60 border-blue-900/30">
+                <h1 class="gradient-text text-2xl uppercase">Tính chất hóa học của Glucose & Fructose</h1>
+            </div>
+        </div>
+
+        <button onclick="resetLab()" class="btn-3d bg-red-700 text-white px-6 py-2 rounded-xl text-xl font-bold">
+            LÀM LẠI THÍ NGHIỆM
+        </button>
+    </div>
+
+    <!-- Main Workspace -->
+    <div class="flex-grow flex space-x-4 overflow-hidden">
+        
+        <!-- Left Area -->
+        <div class="w-1/4 flex flex-col space-y-4">
+            <div class="frame-3d p-4 bg-black/40 flex-grow border-indigo-900/30 overflow-y-auto">
+                <div class="text-center font-bold text-lg mb-4 text-indigo-300 uppercase">Hiện tượng & Phương trình</div>
+                <div class="flex flex-col space-y-3">
+                    <button onclick="showInfo(1)" class="btn-3d bg-red-900/80 text-white p-3 rounded-lg text-lg border border-red-700">Glucose/Fructose + Cu(OH)₂</button>
+                    <button onclick="showInfo(2)" class="btn-3d bg-orange-900/80 text-white p-3 rounded-lg text-lg border border-orange-700">Đun nóng với Cu(OH)₂</button>
+                    <button onclick="showInfo(3)" class="btn-3d bg-yellow-900/80 text-white p-3 rounded-lg text-lg border border-yellow-700">Phản ứng tráng bạc (Tollens)</button>
+                    <button onclick="showInfo(4)" class="btn-3d bg-green-900/80 text-white p-3 rounded-lg text-lg border border-green-700">Phản ứng với nước Bromine</button>
+                </div>
+                
+                <div class="mt-6 border-t border-indigo-900/50 pt-4">
+                    <div class="font-bold text-lg mb-2 text-indigo-200 underline">Khung mô tả hiện tượng:</div>
+                    <div id="description-box" class="description-box p-4 rounded-lg h-40 overflow-y-auto italic text-lg shadow-inner">
+                        Nhấp vào các nút ở trên để xem mô tả hiện tượng thí nghiệm tương ứng...
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Middle Area (EXPERIMENT) -->
+        <div class="w-2/4 frame-3d relative flex items-center justify-around pb-10 bg-gradient-to-b from-black via-[#0a0a0a] to-[#111] overflow-visible">
+            <div id="tubes-row" class="flex justify-around w-full h-full">
+                <script>
+                    for(let i=1; i<=5; i++) {
+                        document.write(`
+                        <div class="tube-unit">
+                            <div class="mb-4 font-bold text-white text-xl">Ống ${i}</div>
+                            <div class="tube-container" id="tube-cont-${i}" onclick="selectTube(${i})">
+                                <div class="tube" id="tube-${i}">
+                                    <div class="liquid" id="liquid-${i}"></div>
+                                    <div class="precipitate" id="ppt-${i}"></div>
+                                </div>
+                                <div class="history-pane" id="history-${i}"></div>
+                                <div class="flame-container">
+                                    <div class="flame" id="flame-${i}"></div>
+                                </div>
+                            </div>
+                            ${(i >= 1 && i <= 4) ? `
+                            <div class="lamp-box">
+                                <div class="lamp-wick"></div>
+                                <div class="lamp" onclick="toggleLamp(${i})">
+                                    <div class="text-[10px] text-white font-bold">ĐÈN CỒN</div>
+                                </div>
+                            </div>
+                            ` : '<div class="h-[60px]"></div>'}
+                        </div>
+                        `);
+                    }
+                </script>
+            </div>
+        </div>
+
+        <!-- Right Area -->
+        <div class="w-1/4 frame-3d p-4 bg-black/40 border-gray-800">
+            <div class="text-center font-bold text-2xl mb-6 text-blue-300 border-b border-gray-800 pb-2 uppercase">Bảng điều khiển</div>
+            
+            <div class="grid grid-cols-2 gap-4 mb-8">
+                <div onclick="pickChemical('Glucose', '#ffffff')" class="btn-3d bg-gray-800 border-gray-600 border p-2 rounded flex flex-col items-center text-white">
+                    <div class="w-12 h-16 border-2 border-gray-400 rounded-b-lg mb-1 relative bg-white/5"></div>
+                    <span class="text-sm font-bold">Glucose</span>
+                </div>
+                <div onclick="pickChemical('Fructose', '#ffffff')" class="btn-3d bg-gray-800 border-gray-600 border p-2 rounded flex flex-col items-center text-white">
+                    <div class="w-12 h-16 border-2 border-gray-400 rounded-b-lg mb-1 relative bg-white/5"></div>
+                    <span class="text-sm font-bold">Fructose</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+                <div onclick="pickChemical('AgNO3/NH3', '#ffffff')" class="btn-3d bg-gray-800 border-gray-600 border p-2 rounded flex flex-col items-center text-white">
+                    <div class="w-10 h-14 border-2 border-gray-500 rounded-b-lg bg-white/5"></div>
+                    <span class="text-xs font-bold mt-1">AgNO₃/NH₃</span>
+                </div>
+                <div onclick="pickChemical('CuSO4', '#0000ff')" class="btn-3d bg-blue-900/30 border-blue-700 border p-2 rounded flex flex-col items-center text-white">
+                    <div class="w-10 h-14 border-2 border-blue-400 rounded-b-lg bg-blue-700/80"></div>
+                    <span class="text-xs font-bold mt-1">CuSO₄</span>
+                </div>
+                <div onclick="pickChemical('NaOH', '#ffffff')" class="btn-3d bg-gray-800 border-gray-600 border p-2 rounded flex flex-col items-center text-white">
+                    <div class="w-10 h-14 border-2 border-gray-500 rounded-b-lg bg-white/5"></div>
+                    <span class="text-xs font-bold mt-1">NaOH</span>
+                </div>
+                <div onclick="pickChemical('Bromine', '#a52a2a')" class="btn-3d bg-orange-900/30 border-orange-700 border p-2 rounded flex flex-col items-center text-white">
+                    <div class="w-10 h-14 border-2 border-orange-400 rounded-b-lg bg-[#a52a2a]"></div>
+                    <span class="text-xs font-bold mt-1">Bromine</span>
+                </div>
+            </div>
+
+            <div class="mt-8 p-3 bg-blue-900/10 rounded-lg border border-blue-900/30 italic text-sm text-gray-400">
+                <b class="text-blue-300">Hướng dẫn:</b><br>
+                - Chọn hóa chất -> Nhấp vào thân ống nghiệm.<br>
+                - Nhấp vào đèn cồn bên dưới ống để đun nóng.
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Area -->
+    <div class="mt-4">
+        <div class="text-blue-300 font-bold mb-1 ml-2">Phương trình hóa học:</div>
+        <div id="equation-display" class="equation-area">
+            Chưa có phản ứng nào được chọn...
+        </div>
+    </div>
+
+    <audio id="tic-sound" src="https://assets.mixkit.co/active_storage/sfx/2571/2571-preview.mp3" preload="auto"></audio>
+
+    <script>
+        let currentChemical = null;
+        let labState = {
+            1: { chemicals: [], heating: false },
+            2: { chemicals: [], heating: false },
+            3: { chemicals: [], heating: false },
+            4: { chemicals: [], heating: false },
+            5: { chemicals: [], heating: false }
+        };
+
+        function playTic() { 
+            const tic = document.getElementById('tic-sound');
+            if (tic) {
+                tic.currentTime = 0;
+                tic.play().catch(e => {});
+            }
+        }
+
+        function toggleMusic() { playTic(); }
+        function openMusicFolder() { playTic(); }
+
+        function pickChemical(name, color) {
+            playTic();
+            currentChemical = { name, color };
+        }
+
+        function selectTube(id) {
+            if (!currentChemical) return;
+            playTic();
+            const tube = labState[id];
+            if (tube.chemicals.length >= 5) return;
+            tube.chemicals.push(currentChemical.name);
+            updateVisuals(id);
+            currentChemical = null;
+        }
+
+        function toggleLamp(id) {
+            if (!labState[id]) return;
+            playTic();
+            const flame = document.getElementById(`flame-${id}`);
+            labState[id].heating = !labState[id].heating;
+            flame.style.display = labState[id].heating ? 'block' : 'none';
+            updateVisuals(id);
+        }
+
+        function updateVisuals(id) {
+            const tube = labState[id];
+            const liquid = document.getElementById(`liquid-${id}`);
+            const ppt = document.getElementById(`ppt-${id}`);
+            const history = document.getElementById(`history-${id}`);
+            const tubeEl = document.getElementById(`tube-${id}`);
+
+            history.innerHTML = tube.chemicals.map(c => `<span class="chemical-label">+ ${c}</span>`).join('');
+            liquid.style.height = (tube.chemicals.length * 15) + '%';
+            
+            let hasCuSO4 = tube.chemicals.includes('CuSO4');
+            let hasNaOH = tube.chemicals.includes('NaOH');
+            let hasGlucose = tube.chemicals.includes('Glucose');
+            let hasFructose = tube.chemicals.includes('Fructose');
+            let hasAgNO3 = tube.chemicals.includes('AgNO3/NH3');
+            let hasBromine = tube.chemicals.includes('Bromine');
+            let isHeating = tube.heating;
+
+            let hasReducingSugar = hasGlucose || hasFructose;
+
+            if (hasCuSO4 && !hasNaOH) {
+                liquid.style.backgroundColor = 'rgba(0, 0, 255, 0.6)';
+                ppt.style.height = '0%';
+            } else if (hasBromine && !hasGlucose) {
+                liquid.style.backgroundColor = 'rgba(165, 42, 42, 0.8)';
+                ppt.style.height = '0%';
+            } else {
+                liquid.style.backgroundColor = 'rgba(255, 255, 255, 0.15)';
+                ppt.style.height = '0%';
+            }
+
+            if (hasCuSO4 && hasNaOH) {
+                ppt.style.height = '20%';
+                ppt.style.backgroundColor = '#00bfff';
+                ppt.style.boxShadow = '0 0 10px #00bfff';
+                liquid.style.backgroundColor = 'rgba(255, 255, 255, 0.05)';
+
+                if (hasReducingSugar && !isHeating) {
+                    setTimeout(() => {
+                        ppt.style.height = '0%';
+                        liquid.style.backgroundColor = 'rgba(0, 50, 255, 0.9)';
+                        liquid.style.boxShadow = 'inset 0 0 15px rgba(0,0,255,0.5)';
+                    }, 800);
+                }
+
+                if (hasReducingSugar && isHeating) {
+                    setTimeout(() => {
+                        ppt.style.height = '30%';
+                        ppt.style.backgroundColor = '#e63946';
+                        ppt.style.boxShadow = '0 0 15px #e63946';
+                        liquid.style.backgroundColor = 'rgba(0, 0, 0, 0.3)';
+                    }, 1500);
+                }
+            }
+
+            if (hasAgNO3 && hasReducingSugar && isHeating) {
+                setTimeout(() => {
+                    tubeEl.classList.add('mirror-effect');
+                    liquid.style.backgroundColor = 'rgba(200, 200, 200, 0.2)';
+                }, 2000);
+            }
+
+            if (hasBromine && hasGlucose) {
+                setTimeout(() => {
+                    liquid.style.backgroundColor = 'rgba(255, 255, 255, 0.1)';
+                    liquid.style.transition = 'background-color 3s ease';
+                }, 1000);
+            }
+        }
+
+        function showInfo(type) {
+            playTic();
+            const desc = document.getElementById('description-box');
+            const eq = document.getElementById('equation-display');
+            
+            switch(type) {
+                case 1:
+                    desc.innerHTML = "<b>Hiện tượng:</b> Cả Glucose và Fructose hòa tan Cu(OH)₂ ở nhiệt độ thường, tạo phức đồng màu xanh lam trong suốt.";
+                    eq.innerHTML = "Cu(OH)₂ + 2C₆H₁₂O₆ → [C₆H₁₁O₆]₂Cu + 2H₂O";
+                    break;
+                case 2:
+                    desc.innerHTML = "<b>Hiện tượng:</b> Khi đun nóng trong môi trường kiềm, Glucose/Fructose khử Cu(II) thành Cu(I), tạo kết tủa <b>đỏ gạch</b> Cu₂O.";
+                    eq.innerHTML = "CH₂OH(CHOH)₄CHO + 2Cu(OH)₂ + NaOH → CH₂OH(CHOH)₄COONa + Cu₂O + 3H₂O";
+                    break;
+                case 3:
+                    desc.innerHTML = "<b>Hiện tượng:</b> Glucose/Fructose khử phức bạc amoniac khi đun nóng, tạo lớp <b>bạc kim loại</b> sáng bóng bám vào thành ống.";
+                    eq.innerHTML = "HOCH₂[CHOH]₄CHO + 2AgNO₃ + 3NH₃ + H₂O → HOCH₂[CHOH]₄COONH₄ + 2Ag + 2NH₄NO₃";
+                    break;
+                case 4:
+                    desc.innerHTML = "<b>Hiện tượng:</b> <b>Chỉ Glucose</b> làm mất màu nước Bromine. Fructose không phản ứng nên giữ nguyên màu nâu đỏ.";
+                    eq.innerHTML = "C₆H₁₂O₆ + Br₂ + H₂O → C₆H₁₂O₇ + 2HBr";
+                    break;
+            }
+        }
+
+        function resetLab() {
+            playTic();
+            for(let i=1; i<=5; i++) {
+                labState[i] = { chemicals: [], heating: false };
+                const liq = document.getElementById(`liquid-${i}`);
+                const ppt = document.getElementById(`ppt-${i}`);
+                const tube = document.getElementById(`tube-${i}`);
+                const hist = document.getElementById(`history-${i}`);
+                liq.style.height = '0%'; liq.style.backgroundColor = 'transparent';
+                ppt.style.height = '0%'; hist.innerHTML = '';
+                tube.classList.remove('mirror-effect');
+                const flame = document.getElementById(`flame-${i}`);
+                if(flame) flame.style.display = 'none';
+            }
+            document.getElementById('description-box').innerHTML = 'Nhấp vào các nút ở trên để xem mô tả hiện tượng thí nghiệm tương ứng...';
+            document.getElementById('equation-display').innerHTML = 'Chưa có phản ứng nào được chọn...';
+            currentChemical = null;
+        }
+    </script>
+</body>
+</html>
